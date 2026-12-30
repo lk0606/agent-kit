@@ -162,13 +162,54 @@ description: 这个技能做什么、何时使用，写清中英文触发词
 
 ## 相关开源项目（不随本仓库分发）
 
-本仓库只收录自研且通用的规则与技能；以下开源/上游项目按各自上游维护，不在此复制分发，也不由 `install.sh` 安装：
+本仓库只收录自研且通用的规则与技能；以下开源/上游项目由各自上游维护，**不随本仓库分发，也不由 `install.sh` 安装**。这里直接给出仓库地址与常用安装命令，照做即可；更细的配置、平台差异与更新说明再看各自的官方文档。
 
-| 名称 | 用途 | 管理方式 |
-| --- | --- | --- |
-| Trellis | 开源任务 / spec / 多 agent 工作流框架，`trellis-*` 系列技能随框架按项目分发 | 由 Trellis 上游安装/升级，本仓库不收录 |
-| pua | 开源「PUA 万能激励引擎」排障/激励技能（存在 rule 与 skill 版本） | 由上游或使用者个人配置管理，本仓库不收录 |
-| codegraph | GitHub 开源的代码图谱 MCP 工具 | MCP 本体按 codegraph 上游配置；本仓库仅在 `templates/codegraph/` 提供可选的用法规则模板，不默认安装 |
+### Trellis
+
+- 地址：<https://github.com/mindfold-ai/Trellis>（AGPL-3.0）
+- 文档：<https://docs.trytrellis.app/zh/quickstart>
+- 用途：开箱即用的 AI 编码工程化框架（Spec、任务 PRD、工作区记忆、多 Agent 工作流），`trellis-*` 系列技能随它按项目生成。
+- 前置要求：Node.js >= 18、Python >= 3.9、git。
+- 安装（在目标项目根目录执行）：
+
+```sh
+npm install -g @mindfoldhq/trellis@latest
+trellis init -u <your-name> --codebuddy --cursor --codex --qoder
+```
+
+  `--codebuddy` / `--cursor` / `--codex` / `--qoder` 等平台参数按实际使用的工具取舍，不传则默认只初始化 Claude Code。升级：`npm install -g @mindfoldhq/trellis@latest && trellis update`。
+
+### pua
+
+- 地址：<https://github.com/tanweai/pua>（MIT）
+- 用途：开源「PUA 万能激励引擎」排障/激励技能——任务失败 2 次以上或反复卡壳时，用大厂 PUA 话术驱动 AI 穷尽方案、系统化排障。
+- 安装（Vercel Skills CLI，自动检测并安装到已使用的 AI 工具；装完重启对应工具）：
+
+```sh
+npx skills add tanweai/pua --skill pua
+```
+
+  其他安装方式（Claude Code 插件、CodeBuddy marketplace、Cursor `.mdc` 规则、Codex `/skills` 手动安装等）见上游 README 的 Install 章节。
+
+### codegraph
+
+- 地址：<https://github.com/colbymchenry/codegraph>（MIT；npm 包 `@colbymchenry/codegraph`）
+- 用途：本地优先的代码知识图谱 CLI + MCP Server，为 AI 代理提供 `codegraph_search` / `codegraph_context` / `codegraph_trace` / `codegraph_impact` / `codegraph_explore` 等工具，减少 grep/read 轮次。
+- 安装与初始化：
+
+```sh
+# 1. 安装 CLI（macOS / Linux 一键脚本；已有 Node 时也可用 npm install -g @colbymchenry/codegraph）
+curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh
+
+# 2. 自动检测已安装的 AI 工具并写入 MCP 配置（Cursor / Codex 等按提示选择）
+codegraph install
+
+# 3. 在项目根目录建索引
+cd <your-project>
+codegraph init -i
+```
+
+  配置后重启对应工具。配套的「代码探索优先使用 codegraph MCP」用法规则见 [`templates/codegraph/`](./templates/codegraph/)（可选模板，`install.sh` 不默认安装）。
 
 ## License
 
