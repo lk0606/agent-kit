@@ -1,0 +1,35 @@
+---
+description: ESLint 校验范围：仅本次改动引入的问题必须修复
+alwaysApply: true
+---
+
+# ESLint 改动范围
+
+## 必须修复
+
+- **本次任务新增或修改的代码**，提交前不得留有 ESLint **error**（含 TypeScript 类型检查在编辑器/linter 中报的 error）。
+- 完成改动后，对**本次触及的文件**运行 ESLint / 编辑器诊断自检；由本次 diff 引入的 error 必须当场修掉。
+
+## 不必修复
+
+- **改动前已存在**、且**不是本次 diff 引入**的 ESLint 问题，不要为了“顺手清理”去改。
+- 典型例子：文件里原本就有的 `unused-imports/no-unused-imports`、未使用变量等——**不要**仅因扫到 warning/error 就删除或重构，除非用户明确要求或该告警正是本次新增代码导致的。
+
+## 判断原则
+
+1. 这个告警对应的行/符号，是本次新增或修改的吗？→ 是则修。
+2. 是为了消除一个旧告警而删 import、改无关逻辑吗？→ 不要动。
+3. 新增代码需要兼容后端形态（如 `boolean | string`）时，优先补类型或写法，不要用 `eslint-disable` 掩盖。
+
+## 示例
+
+```typescript
+// ❌ 本次只改 foo，却删掉文件顶部原有的未使用 import
+import { isProd } from "@/utils/env"; // 改动前就存在且未使用 → 保留不动
+
+// ✅ 本次新增的 v-for 去掉未使用的 index
+v-for="item in items"
+
+// ✅ 本次新增逻辑需要 string "true"，补类型而不是 disable
+enabled?: boolean | string;
+```

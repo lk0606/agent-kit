@@ -11,10 +11,18 @@
 | 名称 | 说明 |
 | --- | --- |
 | `analysis-before-code` | 当用户说「先分析 / 先不改代码 / 给方案/结论先 / 先看我的答案」或处于需求探索、方案确认阶段时触发：先分析不写码、逐条回应、主动列风险/缺口/决策点并给推荐、结尾等确认再实现。 |
+| `minimal-implementation-plan` | 定义「最小化实现方案」：拆成最小可连续推进的步骤，每步只解决一个可观察目标，写清改动范围、保留逻辑、人工验证入口与通过标准。 |
+| `cleanup-temp-files` | 调试/验证收尾必须清理本次产生的临时文件（`.playwright-cli/`、截图、临时脚本等），并 `git status` 自检无 `??` 残留。 |
+| `dev-server-process` | 本地服务进程管理：只允许 kill 本次启动并记录 PID 的进程，禁止按端口反查或按进程名全量杀。 |
+| `eslint-change-scope` | ESLint 只修复本次改动引入的 error，不顺手清理历史遗留告警；新增代码优先补类型/写法而不是 `eslint-disable`。 |
+| `git` | Git 提交信息规范（`type: message` 与 type 枚举）及禁止 AI/CodeBuddy 署名、禁止自动提交。 |
+| `ts` | TypeScript 编码规范（接口优先、禁 `any`、命名、类型组织、错误处理），`globs: *.ts,*.tsx,*.d.ts`。 |
 
 ### Skills
 
-> `skills/` 目前为空，按下方「新增技能」规范添加即可。
+| 名称 | 说明 |
+| --- | --- |
+| `release-notes` | 根据两个 git 版本 tag 之间的提交生成简短中文发版说明（新功能/优化/修复），输出可直接粘贴飞书的紧凑 Markdown 源码块。 |
 
 ## 支持的工具
 

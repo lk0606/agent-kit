@@ -1,0 +1,24 @@
+---
+description: 调试/验证收尾必须清理临时文件并 git status 自检
+alwaysApply: true
+---
+
+# 调试收尾：清理临时文件
+
+每次调试、验证、复现问题结束时，必须清理自己产生的临时文件，不能留给用户。
+
+## 硬性规则
+
+1. 删除本次调试/验证过程中创建的一切临时产物，典型包括：
+   - `playwright-cli` 在项目根目录生成的 `.playwright-cli/`（console 日志、`page-*.yml` 快照等）
+   - `playwright-cli` 的 `screenshot` / `snapshot --filename` 落盘文件（如 `*.png`、`*.yaml`）
+   - 任何用于临时复现、逐像素分析、导出调试的脚本或中间文件
+2. 收尾前必须运行 `git status --short` 自检，确认没有新增 `??`（未跟踪）残留；有则删除后再确认。
+3. 删除前确认是本次调试产物，**不要误删项目既有文件**（如 lockfile、源码、配置等）。
+4. 关闭本地 dev server / 调试服务时，只 kill 本次启动命令记录到的 PID；禁止按端口反查 kill、禁止 `pkill -f vite` 这类全量杀进程，不确定归属就不关，详见 `dev-server-process` 规则。
+
+## 自检清单
+
+- [ ] 本次调试的临时文件已删除？
+- [ ] `git status --short` 无新增 `??` 残留？
+- [ ] 未误删项目既有文件？

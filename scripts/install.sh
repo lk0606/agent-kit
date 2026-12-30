@@ -277,15 +277,28 @@ remove_path() {
 # triggering from `description` (model_decision) or `globs` (glob).
 render_qoder_rule() {
   awk '
+    function print_glob(v,   parts, n, i, s) {
+      n = split(v, parts, ",")
+      if (n > 1) {
+        print "glob:"
+        for (i = 1; i <= n; i++) {
+          s = parts[i]
+          gsub(/^[ \t]+|[ \t]+$/, "", s)
+          if (s != "") print "  - \"" s "\""
+        }
+      } else {
+        print "glob: \"" v "\""
+      }
+    }
     function emit_header() {
       print "---"
       if (has_tr) {
         print "trigger: " tr
         if (tr == "model_decision" && has_desc) print "description: " desc_raw
-        if (tr == "glob" && has_gl) print "glob: \"" gl "\""
+        if (tr == "glob" && has_gl) print_glob(gl)
       } else if (has_gl) {
         print "trigger: glob"
-        print "glob: \"" gl "\""
+        print_glob(gl)
         if (has_desc) print "description: " desc_raw
       } else if (has_aa && tolower(aa) == "true") {
         print "trigger: always_on"
