@@ -1,0 +1,29 @@
+---
+description: 代码探索优先使用 codegraph MCP，减少 Grep/Read 轮次（可选模板，仅项目已启用 codegraph MCP 时适用）
+alwaysApply: false
+---
+
+# Codegraph 使用规范（可选模板）
+
+> 本规则仅在项目已配置并启用 codegraph MCP 时生效；未配置该 MCP 的项目请忽略本文件。
+> codegraph 工具本体为开源项目，按其上游说明安装与配置 MCP。
+
+## 何时用
+
+项目已启用 codegraph MCP 时，查代码结构优先用它，少用「Grep 扫全库 → 多次 Read」：
+
+- 架构、调用链、数据流：`codegraph_context` 或 `codegraph_trace`
+- 改代码前看影响面：`codegraph_impact`
+- 查符号定义/引用：`codegraph_search` → 必要时 `codegraph_node`
+
+## 何时不用
+
+- 已知确切文件路径，直接 `Read`
+- 搜固定字符串/注释/配置项，用 `Grep` 更快
+- 非代码问题（Git、部署、UI 文案等）
+
+## 效率原则
+
+- 同一问题优先 1～2 次 codegraph 调用拿齐上下文，避免多轮探索
+- `codegraph_explore` 一次查多个符号，不要连环 `codegraph_node`
+- codegraph 已返回的源码视为已读过，勿对同一符号重复 `Read`

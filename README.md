@@ -100,9 +100,19 @@ agent-kit/
 │   └── <skill-name>/
 │       ├── SKILL.md          # 唯一源：name + description + 正文
 │       └── ...               # 该技能附属文件（references/、scripts/、glossary.tsv 等）
+├── templates/                # 可选模板，install.sh 不扫描，手动复制使用
+│   └── codegraph/            # codegraph MCP 用法规则模板
 └── scripts/
     └── install.sh            # 多工具映射安装/卸载脚本
 ```
+
+## 可选模板（templates/）
+
+`templates/` 下的文件不会被 `scripts/install.sh` 扫描或安装，仅作为条件性规则/示例供手动挑选使用。
+
+| 模板 | 说明 |
+| --- | --- |
+| `codegraph` | 代码探索优先使用 codegraph MCP 的用法规则（仅项目已配置该 MCP 时适用）；启用方式见 `templates/codegraph/README.md` |
 
 ## 新增规则
 
@@ -149,6 +159,16 @@ description: 这个技能做什么、何时使用，写清中英文触发词
 ```
 
 4. 在 README 的 Skills 表格补一行说明。
+
+## 相关开源项目（不随本仓库分发）
+
+本仓库只收录自研且通用的规则与技能；以下开源/上游项目按各自上游维护，不在此复制分发，也不由 `install.sh` 安装：
+
+| 名称 | 用途 | 管理方式 |
+| --- | --- | --- |
+| Trellis | 开源任务 / spec / 多 agent 工作流框架，`trellis-*` 系列技能随框架按项目分发 | 由 Trellis 上游安装/升级，本仓库不收录 |
+| pua | 开源「PUA 万能激励引擎」排障/激励技能（存在 rule 与 skill 版本） | 由上游或使用者个人配置管理，本仓库不收录 |
+| codegraph | GitHub 开源的代码图谱 MCP 工具 | MCP 本体按 codegraph 上游配置；本仓库仅在 `templates/codegraph/` 提供可选的用法规则模板，不默认安装 |
 
 ## License
 
