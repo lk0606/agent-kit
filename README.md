@@ -1,6 +1,6 @@
 # agent-kit
 
-> Portable rules and skills for AI coding agents — one canonical source, installed into **CodeBuddy / Trae / Trae CN / Cursor / Codex** with a single script.
+> Portable rules and skills for AI coding agents — one canonical source, installed into **CodeBuddy / Trae / Trae CN / Cursor / Codex / Qoder / Qoder CN** with a single script.
 
 一套可复用的 AI 编码规则与技能合集：仓库内只维护一份源文件，由 `scripts/install.sh` 按不同工具的目录规范安装。
 
@@ -24,11 +24,15 @@
 | Trae | `.trae/rules/<name>.md` | `~/.trae/user_rules/<name>.md` | `.trae/skills/<name>/` | `~/.trae/skills/<name>/` |
 | Trae CN | `.trae/rules/<name>.md` | `~/.trae-cn/user_rules/<name>.md` | `.trae/skills/<name>/` | `~/.trae-cn/skills/<name>/` |
 | Cursor | `.cursor/rules/<name>.mdc` | 无文件入口（设置内 User Rules） | `.cursor/skills/<name>/` | `~/.cursor/skills/<name>/` |
+| Qoder | `.qoder/rules/<name>.md`（trigger 适配） | `~/.qoder/rules/<name>.md`（trigger 适配） | `.qoder/skills/<name>/` | `~/.qoder/skills/<name>/` |
+| Qoder CN | `.qoder/rules/<name>.md`（trigger 适配） | `~/.qoder-cn/rules/<name>.md`（trigger 适配） | `.qoder/skills/<name>/` | `~/.qoder-cn/skills/<name>/` |
 | Codex | `AGENTS.md` 托管块 | `~/.codex/AGENTS.md` 托管块 | `.agents/skills/<name>/` | `~/.agents/skills/<name>/` |
 
 补充说明：
 
-- **技能共享路径**：Trae / Trae CN / Cursor / Codex 都会读取 `.agents/skills/`（全局为 `~/.agents/skills/`），因此 `--tool all` 安装技能时只写 `.codebuddy/skills` 和 `.agents/skills`，不重复复制多份。
+- **技能共享路径**：Trae / Trae CN / Cursor / Codex 都会读取 `.agents/skills/`（全局为 `~/.agents/skills/`），因此 `--tool all` 安装技能时只写 `.codebuddy/skills`、`.qoder/skills` 和 `.agents/skills`，不重复复制多份。
+- **Qoder 规则 frontmatter 适配**：Qoder 用 `trigger`（`always_on` / `model_decision` / `glob` / `manual`）决定生效方式，且 `alwaysApply: false` 会被当成仅手动触发。安装脚本会为 Qoder / Qoder CN 生成适配后的规则文件：`alwaysApply: false` + `description` → `trigger: model_decision`；有 `globs` → `trigger: glob` + `glob`；`alwaysApply: true` → `trigger: always_on`。因此 Qoder 规则始终是**生成的副本**（`--link` 不适用），源文件 `RULE.mdc` 保持原样供其他工具使用。
+- **Qoder / Qoder CN 路径**：两份文档的项目级目录同为 `.qoder/`（项目内共用）；全局目录分别是 `~/.qoder/` 和 `~/.qoder-cn/`。Qoder CN 的全局技能目录 `~/.qoder-cn/skills/` 暂无官方 IDE 文档直接列出，按 CLI 用户配置目录推得，真机使用前请确认。
 - **Codex 规则**：Codex 不读取独立规则文件，规则会被注入 `AGENTS.md` 中带标记的托管块（`<!-- agent-kit:start <name> -->` / `<!-- agent-kit:end <name> -->`）。重复安装会原地更新块内容，卸载只删除对应块，不会改动 `AGENTS.md` 里的其他内容。
 - **Cursor / CodeBuddy 全局规则**：没有文件入口，安装脚本遇到 `rules --scope global` 时会跳过并提示。
 
@@ -56,12 +60,12 @@
 
 | 选项 | 说明 |
 | --- | --- |
-| `--tool <tool>` | `codebuddy` / `trae` / `trae-cn` / `cursor` / `codex` / `all` |
+| `--tool <tool>` | `codebuddy` / `trae` / `trae-cn` / `cursor` / `codex` / `qoder` / `qoder-cn` / `all` |
 | `--scope <scope>` | `project`（相对 `--target-dir`，默认当前目录）或 `global`（`~`） |
 | `--type <type>` | `rules` / `skills` / `all`（默认 `all`） |
 | `--only <names>` | 逗号分隔的规则/技能名，只安装这些条目 |
 | `--target-dir <dir>` | `--scope project` 时的项目根目录，默认为当前目录 |
-| `--link` | 用软链代替复制（规则文件、技能目录），便于本地调试；Codex 的 `AGENTS.md` 托管块始终为写入 |
+| `--link` | 用软链代替复制（规则文件、技能目录），便于本地调试；Qoder 规则因需改写 frontmatter 始终写入副本，Codex 的 `AGENTS.md` 托管块始终为写入 |
 | `--force` | 覆盖已存在的目标文件/目录（默认检测到同名会跳过并提示） |
 | `--dry-run` | 只打印计划执行的动作，不写入任何文件 |
 

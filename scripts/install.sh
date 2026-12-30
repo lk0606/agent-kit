@@ -29,7 +29,7 @@ Usage:
   scripts/install.sh uninstall --tool <tool> --scope <scope> [options]
 
 Options:
-  --tool <tool>        codebuddy | trae | trae-cn | cursor | codex | all
+  --tool <tool>        codebuddy | trae | trae-cn | cursor | codex | qoder | qoder-cn | all
   --scope <scope>      project | global
   --type <type>        rules | skills | all            (default: all)
   --only <names>       comma-separated rule/skill names (default: all)
@@ -44,11 +44,14 @@ Install paths:
     codebuddy          .codebuddy/rules/<name>/RULE.mdc
     trae, trae-cn      .trae/rules/<name>.md
     cursor             .cursor/rules/<name>.mdc
+    qoder, qoder-cn    .qoder/rules/<name>.md (frontmatter adapted: trigger: model_decision / glob / always_on)
     codex              AGENTS.md (managed block, markers <!-- agent-kit:start <name> -->)
 
   rules (global)
     trae               ~/.trae/user_rules/<name>.md
     trae-cn            ~/.trae-cn/user_rules/<name>.md
+    qoder              ~/.qoder/rules/<name>.md (trigger-adapted)
+    qoder-cn           ~/.qoder-cn/rules/<name>.md (trigger-adapted)
     codex              ~/.codex/AGENTS.md (managed block)
     codebuddy, cursor  not file-installable (skipped with a notice)
 
@@ -56,6 +59,7 @@ Install paths:
     codebuddy          .codebuddy/skills/<name>/
     trae, trae-cn      .trae/skills/<name>/
     cursor             .cursor/skills/<name>/
+    qoder, qoder-cn    .qoder/skills/<name>/
     codex              .agents/skills/<name>/
 
   skills (global)
@@ -63,13 +67,15 @@ Install paths:
     trae               ~/.trae/skills/<name>/
     trae-cn            ~/.trae-cn/skills/<name>/
     cursor             ~/.cursor/skills/<name>/
+    qoder              ~/.qoder/skills/<name>/
+    qoder-cn           ~/.qoder-cn/skills/<name>/
     codex              ~/.agents/skills/<name>/
 
   --tool all uses shared paths to avoid duplicate copies:
-    project skills     .codebuddy/skills + .agents/skills
-    global skills      ~/.codebuddy, ~/.trae, ~/.trae-cn, ~/.agents
-    project rules      CodeBuddy + .trae/rules + .cursor/rules + AGENTS.md
-    global rules       Trae + Trae CN + Codex (CodeBuddy/Cursor skipped)
+    project skills     .codebuddy/skills + .qoder/skills + .agents/skills
+    global skills      ~/.codebuddy, ~/.trae, ~/.trae-cn, ~/.qoder, ~/.qoder-cn, ~/.agents
+    project rules      CodeBuddy + .trae/rules + .cursor/rules + .qoder/rules + AGENTS.md
+    global rules       Trae + Trae CN + Qoder + Qoder CN + Codex (CodeBuddy/Cursor skipped)
 EOF
 }
 
@@ -170,15 +176,15 @@ tools_for() {
   fi
   if [ "$kind" = "rules" ]; then
     if [ "$scope" = "project" ]; then
-      printf '%s\n' codebuddy trae cursor codex
+      printf '%s\n' codebuddy trae cursor qoder codex
     else
-      printf '%s\n' trae trae-cn codex
+      printf '%s\n' trae trae-cn qoder qoder-cn codex
     fi
   else
     if [ "$scope" = "project" ]; then
-      printf '%s\n' codebuddy agents
+      printf '%s\n' codebuddy qoder agents
     else
-      printf '%s\n' codebuddy trae trae-cn agents
+      printf '%s\n' codebuddy trae trae-cn qoder qoder-cn agents
     fi
   fi
 }
@@ -189,8 +195,11 @@ rule_dest() {
     project:codebuddy) printf '%s\n' "$TARGET_DIR/.codebuddy/rules/$name/RULE.mdc" ;;
     project:trae|project:trae-cn) printf '%s\n' "$TARGET_DIR/.trae/rules/$name.md" ;;
     project:cursor) printf '%s\n' "$TARGET_DIR/.cursor/rules/$name.mdc" ;;
+    project:qoder|project:qoder-cn) printf '%s\n' "$TARGET_DIR/.qoder/rules/$name.md" ;;
     global:trae) printf '%s\n' "$HOME/.trae/user_rules/$name.md" ;;
     global:trae-cn) printf '%s\n' "$HOME/.trae-cn/user_rules/$name.md" ;;
+    global:qoder) printf '%s\n' "$HOME/.qoder/rules/$name.md" ;;
+    global:qoder-cn) printf '%s\n' "$HOME/.qoder-cn/rules/$name.md" ;;
     *) return 1 ;;
   esac
 }
@@ -201,11 +210,14 @@ skill_dest() {
     project:codebuddy) printf '%s\n' "$TARGET_DIR/.codebuddy/skills/$name" ;;
     project:trae|project:trae-cn) printf '%s\n' "$TARGET_DIR/.trae/skills/$name" ;;
     project:cursor) printf '%s\n' "$TARGET_DIR/.cursor/skills/$name" ;;
+    project:qoder|project:qoder-cn) printf '%s\n' "$TARGET_DIR/.qoder/skills/$name" ;;
     project:codex|project:agents) printf '%s\n' "$TARGET_DIR/.agents/skills/$name" ;;
     global:codebuddy) printf '%s\n' "$HOME/.codebuddy/skills/$name" ;;
     global:trae) printf '%s\n' "$HOME/.trae/skills/$name" ;;
     global:trae-cn) printf '%s\n' "$HOME/.trae-cn/skills/$name" ;;
     global:cursor) printf '%s\n' "$HOME/.cursor/skills/$name" ;;
+    global:qoder) printf '%s\n' "$HOME/.qoder/skills/$name" ;;
+    global:qoder-cn) printf '%s\n' "$HOME/.qoder-cn/skills/$name" ;;
     global:codex|global:agents) printf '%s\n' "$HOME/.agents/skills/$name" ;;
     *) return 1 ;;
   esac
@@ -255,6 +267,89 @@ remove_path() {
   else
     echo "skip (not found): $(pretty "$dest")"
   fi
+}
+
+# ---------------------------------------------------------------- Qoder rules
+
+# Qoder rules use `trigger` (always_on | model_decision | glob | manual) where
+# `trigger` takes precedence over `alwaysApply`, and `alwaysApply: false` means
+# manual-only. Rewrite the canonical frontmatter so intelligent rules keep
+# triggering from `description` (model_decision) or `globs` (glob).
+render_qoder_rule() {
+  awk '
+    function emit_header() {
+      print "---"
+      if (has_tr) {
+        print "trigger: " tr
+        if (tr == "model_decision" && has_desc) print "description: " desc_raw
+        if (tr == "glob" && has_gl) print "glob: \"" gl "\""
+      } else if (has_gl) {
+        print "trigger: glob"
+        print "glob: \"" gl "\""
+        if (has_desc) print "description: " desc_raw
+      } else if (has_aa && tolower(aa) == "true") {
+        print "trigger: always_on"
+      } else if (has_desc) {
+        print "trigger: model_decision"
+        print "description: " desc_raw
+      } else {
+        print "trigger: manual"
+      }
+      print "---"
+    }
+    NR == 1 && $0 == "---" { fm = 1; next }
+    fm == 1 && $0 == "---" { emit_header(); fm = 2; next }
+    fm == 1 {
+      line = $0
+      if (line ~ /^[ \t]*#/ || line ~ /^[ \t]*$/) next
+      if (line ~ /^description:/) {
+        desc_raw = line
+        sub(/^description:[ \t]*/, "", desc_raw)
+        d = desc_raw
+        gsub(/^"|"$/, "", d)
+        has_desc = (d != "")
+      } else if (line ~ /^alwaysApply:/) {
+        aa = line
+        sub(/^alwaysApply:[ \t]*/, "", aa)
+        gsub(/[ \t]+$/, "", aa)
+        has_aa = 1
+      } else if (line ~ /^globs:/) {
+        gl = line
+        sub(/^globs:[ \t]*/, "", gl)
+        gsub(/^[ \t]+|[ \t]+$/, "", gl)
+        gsub(/^"|"$/, "", gl)
+        has_gl = (gl != "")
+      } else if (line ~ /^trigger:/) {
+        tr = line
+        sub(/^trigger:[ \t]*/, "", tr)
+        gsub(/[ \t]+$/, "", tr)
+        has_tr = 1
+      }
+      next
+    }
+    { print }
+  ' "$1"
+}
+
+install_qoder_rule() {
+  name="$1"; t="$2"
+  src="$RULES_DIR/$name/RULE.mdc"
+  dest="$(rule_dest "$t" "$SCOPE" "$name")"
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] copy rule $name ($t, trigger-adapted) -> $(pretty "$dest")"
+    return 0
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if [ "$FORCE" != 1 ]; then
+      echo "skip (exists): $(pretty "$dest")  [use --force to overwrite]"
+      return 0
+    fi
+    rm -rf "$dest"
+  fi
+  mkdir -p "$(dirname "$dest")"
+  # Always render (not symlink): the frontmatter is adapted for Qoder.
+  render_qoder_rule "$src" > "$dest"
+  echo "installed rule $name ($t, trigger-adapted) -> $(pretty "$dest")"
 }
 
 # ---------------------------------------------------------------- Codex AGENTS.md
@@ -357,6 +452,10 @@ do_install() {
           codex_install_block "$name" "$src"
           continue
         fi
+        if [ "$t" = "qoder" ] || [ "$t" = "qoder-cn" ]; then
+          install_qoder_rule "$name" "$t"
+          continue
+        fi
         if [ "$SCOPE" = "global" ] && { [ "$t" = "codebuddy" ] || [ "$t" = "cursor" ]; }; then
           note "rules --scope global is not file-installable for $t; skipped $name"
           continue
@@ -448,7 +547,7 @@ fi
 [ -n "$TOOL" ] || die "--tool is required"
 [ -n "$SCOPE" ] || die "--scope is required"
 case "$TOOL" in
-  codebuddy|trae|trae-cn|cursor|codex|all) ;;
+  codebuddy|trae|trae-cn|cursor|codex|qoder|qoder-cn|all) ;;
   *) die "unknown --tool: $TOOL" ;;
 esac
 case "$SCOPE" in
