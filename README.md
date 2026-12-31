@@ -17,13 +17,19 @@
 | `eslint-change-scope` | ESLint 只修复本次改动引入的 error，不顺手清理历史遗留告警；新增代码优先补类型/写法而不是 `eslint-disable`。 |
 | `git` | Git 提交信息规范（`type: message` 与 type 枚举）及禁止 AI/CodeBuddy 署名、禁止自动提交。 |
 | `ts` | TypeScript 编码规范（接口优先、禁 `any`、命名、类型组织、错误处理），`globs: *.ts,*.tsx,*.d.ts`。 |
+| `vue` | Vue 3 SFC / Composition API 开发规范：`<script setup>`、命名、Props、路由、Pinia、SCSS，`globs: **/*.vue`。 |
+| `english-user-facing-copy` | 生产环境用户可见文案必须为英文且通过 i18n key 提供，禁止硬编码与中英混写。 |
+| `disable-feature-entry` | 暂时关闭功能入口时禁止注释模板属性破坏语法，必须用布尔开关门控并跑 lint 校验。 |
+| `figma-pixel-perfect` | Figma 逐像素还原规范：以 `get_design_context` 为唯一依据、禁止臆测补样式、使用原始 SVG 资产、交付前清除 `data-node-id` 等还原标注。 |
+| `figma-context-budget` | Figma MCP 上下文预算硬禁令：每任务截图 ≤1 次、每 node 只拉一次并落盘记账、超阈值或跨形态拆分还原单元、DOM ±1px 断言验证。 |
 
 ### Skills
 
 | 名称 | 说明 |
 | --- | --- |
-| `release-notes` | 根据两个 git 版本 tag 之间的提交生成简短中文发版说明（新功能/优化/修复），输出可直接粘贴飞书的紧凑 Markdown 源码块。 |
+| `release-notes` | 根据两个 git 版本 tag 之间的提交生成简短中文发版说明（标题带产品名：新功能/优化/修复），输出可直接粘贴飞书的紧凑 Markdown 源码块。 |
 | `weekly-report` | 根据本周 git 提交 + Cursor 聊天记录生成简洁中文周报（本周完成：编号主题 + 要点），输出可直接粘贴飞书/Notion 的紧凑 Markdown 源码块。 |
+| `figma-lean-restore` | Figma 低 token 还原工作流：设计数据落盘 `design.md`、MCP 调用台账 `mcp-log.md`、拆分谓词与跨会话恢复、DOM 量化断言（配合 `figma-pixel-perfect` / `figma-context-budget` 规则使用）。 |
 
 ## 支持的工具
 

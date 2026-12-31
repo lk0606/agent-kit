@@ -29,12 +29,13 @@ description: "Generate concise Chinese release notes from git tags. Extracts com
    - 同一主题的多个提交合并为一条（如「订阅弹窗」多次样式修改合并成一条）。
    - 描述写成「用户能理解」的一句话，不要照抄隐晦的 commit message。必要时读 `git show <hash>` 的 diff 判断实际改动，例如「修复 Banner 禁用请求类型在生产环境判断问题」应写成「统一各环境禁用指定 Banner 类型」。
 
-5. 按下方格式输出，要求简短、中文。
+5. 确定产品名称：标题必须带产品名，取当前仓库对应的产品名（vidmor → Vidmor，velvra → Velvra）。
+6. 按下方格式输出，要求简短、中文。
 
 ## 输出格式
 
 ```markdown
-# v{版本号} 发版说明
+# {产品名} v{版本号} 发版说明
 发布日期：{tag 提交日期 YYYY-MM-DD}
 ## 新功能
 - ...

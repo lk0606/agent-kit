@@ -1,0 +1,13 @@
+---
+description: Require English + i18n keys for all production user-facing copy
+alwaysApply: true
+---
+
+# English User-Facing Copy
+
+- Production user-facing text must be written in English.
+- User-facing copy includes page text, buttons, labels, placeholders, tooltips, validation messages, toast messages, modals, empty states, error messages, i18n values, and API-facing copy that may be rendered in the UI.
+- Do not introduce Chinese text into production UI or user-visible runtime messages.
+- Chinese is allowed for developer-only logs, comments, local debugging notes, and internal documentation when it will not be shown to end users in production.
+- When editing existing user-facing Chinese copy, replace it with clear English rather than adding mixed Chinese/English fallback text.
+- User-facing copy must be provided through i18n keys (`t("module.key")` via the project's i18n API) rather than hardcoded strings. Add new keys to the base English locale and to all supported locales in the same change; do not hardcode visible text directly in templates or scripts.

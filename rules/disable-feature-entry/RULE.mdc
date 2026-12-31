@@ -1,0 +1,62 @@
+---
+description: 暂时关闭功能入口时禁止破坏模板语法，必须用开关门控并跑校验
+alwaysApply: true
+---
+
+# 暂时关闭功能入口
+
+用户说「注释入口 / 暂时关掉 / 先不上」时，目标是**行为关闭、代码可编译可 lint**，不是把触发行用注释糊掉。
+
+## 禁止
+
+- **禁止**在 Vue 开标签属性列表中间写 `<!-- -->` 注释属性（会 `vue/no-parsing-error`，整段模板解析失败）。
+- **禁止**大段注释掉逻辑后留下未使用变量 / 未绑定 handler，改完不跑 ESLint。
+- **禁止**只口头说「已关掉」——必须对触及文件跑 ESLint / 编辑器诊断，**error 为 0** 再交付。
+
+## 正确做法
+
+1. **模板事件绑定保持接通**（`@close` / `@dismiss` 等不要拆掉）。
+2. **在 handler / 门控条件处用布尔开关**：
+   ```ts
+   /** 暂时关闭：xxx；改 true 恢复 */
+   const ENABLE_FOO = false;
+
+   function handleFoo() {
+     if (!ENABLE_FOO) {
+       return;
+     }
+     // 原逻辑完整保留
+   }
+
+   // 或：
+   const shouldOffer = ENABLE_FOO && canOffer();
+   ```
+3. 开关旁写清注释：关的是什么、改哪个值恢复。
+4. 改完立刻校验触及文件；本次引入的 ESLint **error** 必须修掉。
+
+## 反例 / 正例
+
+```vue
+<!-- ❌ BAD：属性间 HTML 注释 → parse error -->
+<Foo
+  <!-- @dismiss="handleDismiss" -->
+  @ok="handleOk"
+/>
+
+<!-- ✅ GOOD：绑定保留，script 里开关门控 -->
+<Foo
+  @dismiss="handleDismiss"
+  @ok="handleOk"
+/>
+```
+
+```ts
+// ❌ BAD：大段注释入口，handler 变 unused，且未校验
+// if (shouldOffer) { openRetention(); }
+
+// ✅ GOOD
+const ENABLE_RETENTION = false;
+if (ENABLE_RETENTION && shouldOffer) {
+  openRetention();
+}
+```
